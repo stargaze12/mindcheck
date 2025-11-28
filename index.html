@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-950">
+<head>
+    <meta charset="UTF-8">
+    <title>MindCheck AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="h-full text-slate-100">
+
+<div class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 flex items-center justify-center p-4">
+    <div class="w-full max-w-5xl bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl shadow-2xl overflow-hidden">
+        <!-- Header -->
+        <header class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-blue-500 flex items-center justify-center text-xl font-bold text-white">
+                    M
+                </div>
+                <div>
+                    <h1 class="text-lg font-semibold text-white">MindCheck AI</h1>
+                    <p class="text-xs text-slate-300">
+                        A gentle space to reflect. Not a replacement for professional care.
+                    </p>
+                </div>
+            </div>
+            <nav class="flex gap-2 text-sm">
+                <button id="tabChat" class="px-3 py-1 rounded-full bg-slate-800 text-slate-100 border border-slate-600">
+                    Chat
+                </button>
+                <button id="tabHistory" class="px-3 py-1 rounded-full text-slate-300 hover:bg-slate-800/70">
+                    History
+                </button>
+            </nav>
+        </header>
+
+        <!-- Content -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-0 lg:gap-4">
+            <!-- Main panel (Chat / History) -->
+            <section class="lg:col-span-2 border-r border-white/5">
+                <!-- Chat View -->
+                <div id="chatView" class="flex flex-col h-[480px]">
+                    <div id="chatBox" class="flex-1 overflow-y-auto px-6 pt-4 pb-2 space-y-2">
+                        <!-- Messages dynamically inserted -->
+                    </div>
+
+                    <!-- Typing indicator -->
+                    <div id="typingIndicator" class="px-6 pb-2 hidden">
+                        <div class="inline-flex items-center gap-2 rounded-full bg-slate-800/80 px-3 py-1 text-xs text-slate-200">
+                            <span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>
+                            MindCheck is thinking...
+                        </div>
+                    </div>
+
+                    <!-- Input -->
+                    <form id="chatForm" class="px-6 py-4 border-t border-white/10 flex gap-3 bg-slate-900/60">
+                        <input id="message"
+                               class="flex-1 px-4 py-2.5 rounded-2xl bg-slate-800/80 border border-slate-700 text-sm
+                                      focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                               placeholder="Share what’s on your mind..." />
+                        <button
+                            class="px-5 py-2.5 rounded-2xl bg-blue-500 text-sm font-medium text-white shadow-lg shadow-blue-500/30
+                                   hover:bg-blue-600 active:bg-blue-700">
+                            Send
+                        </button>
+                    </form>
+                </div>
+
+                <!-- History View -->
+                <div id="historyView" class="hidden h-[480px] flex flex-col">
+                    <div class="px-6 pt-4 pb-2 flex items-center justify-between">
+                        <h2 class="text-sm font-semibold text-slate-100">Conversation History</h2>
+                        <button id="clearHistoryBtn"
+                                class="text-xs text-rose-300 hover:text-rose-200 underline underline-offset-2">
+                            Clear history
+                        </button>
+                    </div>
+                    <div id="historyBox" class="flex-1 overflow-y-auto px-6 pb-4 space-y-4">
+                        <!-- History cards -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Side panel: Tips & Info -->
+            <aside class="hidden lg:block p-6 space-y-4">
+                <div class="bg-slate-900/70 border border-white/10 rounded-2xl p-4">
+                    <h3 class="text-sm font-semibold mb-2 text-slate-100">
+                        Gentle reminder
+                    </h3>
+                    <p class="text-xs text-slate-300">
+                        MindCheck is an AI assistant meant for reflection and support, not a licensed therapist.
+                        If you're in crisis, please contact local emergency services or a crisis hotline.
+                    </p>
+                </div>
+
+                <div class="bg-slate-900/70 border border-white/10 rounded-2xl p-4">
+                    <h4 class="text-sm font-semibold mb-2 text-slate-100">Quick grounding ideas</h4>
+                    <ul class="text-xs text-slate-300 space-y-1.5">
+                        <li>• Take 10 slow, deep breaths.</li>
+                        <li>• Name 5 things you can see around you.</li>
+                        <li>• Write down one thing you’re grateful for.</li>
+                        <li>• Drink a glass of water and stretch.</li>
+                        <li>• Message a friend or loved one.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-slate-900/70 border border-white/10 rounded-2xl p-4 text-xs text-slate-400">
+                    <p class="mb-1 font-semibold text-slate-200">Privacy note</p>
+                    <p>Your messages are kept only in this running session’s memory. Restarting the server will clear them.</p>
+                </div>
+            </aside>
+        </div>
+    </div>
+</div>
+
+<script>
+    const USER_ID = "me"; // could be random UUID in future
+
+    const tabChat = document.getElementById("tabChat");
+    const tabHistory = document.getElementById("tabHistory");
+    const chatView = document.getElementById("chatView");
+    const historyView = document.getElementById("historyView");
+    const chatBox = document.getElementById("chatBox");
+    const historyBox = document.getElementById("historyBox");
+    const typingIndicator = document.getElementById("typingIndicator");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+
+    function setActiveTab(tab) {
+        if (tab === "chat") {
+            tabChat.classList.add("bg-slate-800", "border", "border-slate-600", "text-slate-100");
+            tabHistory.classList.remove("bg-slate-800", "border", "border-slate-600", "text-slate-100");
+            tabHistory.classList.add("text-slate-300");
+            chatView.classList.remove("hidden");
+            historyView.classList.add("hidden");
+        } else {
+            tabHistory.classList.add("bg-slate-800", "border", "border-slate-600", "text-slate-100");
+            tabChat.classList.remove("bg-slate-800", "border", "border-slate-600", "text-slate-100");
+            tabChat.classList.add("text-slate-300");
+            chatView.classList.add("hidden");
+            historyView.classList.remove("hidden");
+            loadHistoryForView();
+        }
+    }
+
+    tabChat.addEventListener("click", () => setActiveTab("chat"));
+    tabHistory.addEventListener("click", () => setActiveTab("history"));
+
+    function renderChatHistory(history) {
+        chatBox.innerHTML = "";
+        history.forEach(msg => {
+            const isUser = msg.role === "user";
+            const wrapper = document.createElement("div");
+            wrapper.className = "flex " + (isUser ? "justify-end" : "justify-start");
+
+            const bubble = document.createElement("div");
+            bubble.className =
+                "max-w-[80%] px-4 py-2.5 mb-1 rounded-2xl text-sm leading-snug " +
+                (isUser
+                    ? "bg-blue-500 text-white rounded-br-sm shadow-blue-500/40 shadow"
+                    : "bg-slate-800/80 text-slate-100 rounded-bl-sm border border-slate-700");
+
+            bubble.textContent = msg.text;
+
+            wrapper.appendChild(bubble);
+            chatBox.appendChild(wrapper);
+        });
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function renderHistoryView(history) {
+        historyBox.innerHTML = "";
+        if (!history.length) {
+            historyBox.innerHTML =
+                '<p class="text-xs text-slate-400">No messages yet. Start a conversation in the Chat tab.</p>';
+            return;
+        }
+
+        // group into pairs (user + assistant)
+        for (let i = 0; i < history.length; i += 2) {
+            const userMsg = history[i];
+            const botMsg = history[i + 1];
+
+            const card = document.createElement("div");
+            card.className =
+                "bg-slate-900/80 border border-slate-700 rounded-2xl p-3 text-xs space-y-2";
+
+            if (userMsg) {
+                const u = document.createElement("div");
+                u.innerHTML =
+                    `<div class="font-semibold text-slate-200 mb-0.5">You</div>
+                     <div class="text-slate-100">${userMsg.text}</div>`;
+                card.appendChild(u);
+            }
+
+            if (botMsg) {
+                const a = document.createElement("div");
+                a.className = "border-t border-slate-700 pt-2";
+                a.innerHTML =
+                    `<div class="font-semibold text-emerald-300 mb-0.5">MindCheck</div>
+                     <div class="text-slate-100">${botMsg.text}</div>`;
+                card.appendChild(a);
+            }
+
+            historyBox.appendChild(card);
+        }
+    }
+
+    async function loadHistoryForView() {
+        const res = await fetch(`/api/history/${USER_ID}`);
+        const data = await res.json();
+        renderHistoryView(data.history);
+    }
+
+    async function loadHistoryForChat() {
+        const res = await fetch(`/api/history/${USER_ID}`);
+        const data = await res.json();
+        renderChatHistory(data.history);
+    }
+
+    document.getElementById("chatForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const input = document.getElementById("message");
+        const text = input.value.trim();
+        if (!text) return;
+
+        input.value = "";
+        typingIndicator.classList.remove("hidden");
+
+        await fetch("/api/send", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ user: USER_ID, text })
+        });
+
+        await loadHistoryForChat();
+        typingIndicator.classList.add("hidden");
+    });
+
+    clearHistoryBtn.addEventListener("click", async () => {
+        await fetch(`/api/clear/${USER_ID}`, { method: "POST" });
+        await loadHistoryForChat();
+        await loadHistoryForView();
+    });
+
+    // initial load
+    (async () => {
+        await loadHistoryForChat();
+        setActiveTab("chat");
+    })();
+</script>
+
+</body>
+</html>

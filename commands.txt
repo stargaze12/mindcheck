@@ -1,0 +1,13 @@
+to create a virtual environment
+python -m venv venv
+
+activate the virtual environment
+venv/scripts/activate
+
+to install libraries
+pip install -r requirements.txt
+
+to run the fast api file 
+uvicorn main:app --reload
+
+localhost:8000

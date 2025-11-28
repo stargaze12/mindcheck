@@ -1,0 +1,77 @@
+# -------------------------
+# Python
+# -------------------------
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pdb
+*.egg-info/
+*.egg
+*.so
+.Python
+env/
+venv/
+ENV/
+.build/
+
+# -------------------------
+# FastAPI / Uvicorn / Logs
+# -------------------------
+*.log
+logs/
+uvicorn*
+gunicorn*
+
+# -------------------------
+# Pytest / Coverage
+# -------------------------
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# -------------------------
+# IDE / Editors
+# -------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# -------------------------
+# Byte-compiled / Packages
+# -------------------------
+dist/
+build/
+develop-eggs/
+.eggs/
+
+# -------------------------
+# Environment variables / Secrets
+# -------------------------
+.env
+.env.*
+!env.example
+
+# -------------------------
+# MyPy / Type Checking
+# -------------------------
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# -------------------------
+# Docker
+# -------------------------
+docker-compose.override.yml
+.docker/
+*.pid
+
+# -------------------------
+# Misc
+# -------------------------
+*.db
+*.sqlite3
+__snapshots__/
+.cache/
